@@ -21,12 +21,12 @@
 
 \usepackage{amsmath,amssymb,amsfonts}
 \usepackage{booktabs}
-\usepackage{xurl}
 \usepackage[hidelinks]{hyperref}
+\usepackage{xurl}
 \usepackage{microtype}
 \usepackage{xcolor}
 \usepackage{enumitem}
-\setlength{\emergencystretch}{1.2em}
+\setlength{\emergencystretch}{1.5em}
 
 % Graphicspath
 \graphicspath{{figures/}{{../figures/}{{./}}}}
@@ -108,7 +108,7 @@
 \fi
 
 \maketitle
-\vspace*{-18pt}
+\vspace*{-54pt}
 
 % ======================================================================
 % Abstract & Keywords
@@ -201,7 +201,7 @@ We pre-declared four hypotheses H4 paired reliance difference $\Delta\hat{R}(1) 
 We employ Holm's step-down procedure~\cite{holm1979simple} to control family-wise error rate at $\alpha = 0.05$ across the six directional tests in $\{H4,H6\}$. Bootstrap p-values for directional tests are computed using the plus-one Monte Carlo estimator $\hat{p} = (k+ 1)/(B + 1)$, where $k$ is the number of resamples out of $B = 1000$ violating the hypothesis. For all six tests in $\{H4,H6\}$, $k = 0$ resamples fell at or below zero, giving raw $\hat{p} = 1/1001 \approx 0.000999 < 0.001$, and Holm-adjusted $p_{\text{adj}} \le 6/1001 \approx 0.006$. An extended paired bootstrap sweep done at $B = 10{,}000$ resamples similarly went to produce zero tail violations with $k = 0$ observed across all six directional tests, demonstrating the values of raw $\hat{p} = 1/10001 < 0.0001$ and Holm $p_{\text{adj}} \le 6/10001 \approx 0.0006$, confirming robust numerical stability. Swapped donor stability is evaluated across seeds $\{0,11,12,13\}$ via empirical ranges and percentile bootstrap intervals without parametric variance assumptions.
 
 \paragraph{Reproducibility Specifications.}
-All benchmark datasets are publicly accessible by visiting the following web addresses : A-OKVQA (\url{https://allenai.org/project/a-okvqa}), AI2D (\url{https://allenai.org/project/diagram-understanding}), and Fashion-MNIST (\url{https://github.com/zalandoresearch/fashion-mnist}) All models were tested by implementing HuggingFace Transformers using frozen open weight checkpoints: \texttt{Qwen/Qwen2-VL-2B-Instruct}, \texttt{HuggingFaceTB/SmolVLM-Instruct} and \texttt{liuhaotian/llava-v1.5-7b} loaded in 4-bit NF4 precision with bitsandbytes. Inference is strictly deterministic at batch size 1 using greedy decoding which is recognized by temperature $T = 0.0$, top-$p = 1.0$. Evaluation scripts were run under PyTorch 2.x and CUDA 12.1 across NVIDIA Tesla T4 and A100 GPU environments Fixed random seeds i.e seed 0 was used for main, seed 1 for replication, seed 42 for $B = 1000$ bootstrap resamples, and seeds $\{0, 11, 12, 13\}$ for donor derangements ensure exact computational reproducibility.
+All benchmark datasets are publicly accessible by visiting the following web addresses : A-OKVQA (\url{https://allenai.org/project/a-okvqa}), AI2D (\url{https://allenai.org/project/diagram-understanding}), and Fashion-MNIST (\url{https://github.com/zalandoresearch/fashion-mnist}) All models were tested by implementing HuggingFace Transformers using frozen open weight checkpoints: \texttt{Qwen/\allowbreak Qwen2-VL-2B-Instruct}, \texttt{HuggingFaceTB/\allowbreak SmolVLM-Instruct} and \texttt{liuhaotian/\allowbreak llava-v1.5-7b} loaded in 4-bit NF4 precision with bitsandbytes. Inference is strictly deterministic at batch size 1 using greedy decoding which is recognized by temperature $T = 0.0$, top-$p = 1.0$. Evaluation scripts were run under PyTorch 2.x and CUDA 12.1 across NVIDIA Tesla T4 and A100 GPU environments Fixed random seeds i.e seed 0 was used for main, seed 1 for replication, seed 42 for $B = 1000$ bootstrap resamples, and seeds $\{0, 11, 12, 13\}$ for donor derangements ensure exact computational reproducibility.
 
 % ======================================================================
 % Section 4: Synthetic Benchmark Validation
