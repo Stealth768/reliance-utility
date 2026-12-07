@@ -5,6 +5,7 @@
 % Retained Visual Reliance and Multimodal Reliance-Utility Misalignment
 %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
 
+\PassOptionsToPackage{hyphens}{url}
 \documentclass[graybox]{svmult}
 
 % Springer fonts and standard layout packages
@@ -20,10 +21,12 @@
 
 \usepackage{amsmath,amssymb,amsfonts}
 \usepackage{booktabs}
+\usepackage{xurl}
 \usepackage[hidelinks]{hyperref}
 \usepackage{microtype}
 \usepackage{xcolor}
 \usepackage{enumitem}
+\setlength{\emergencystretch}{1.2em}
 
 % Graphicspath
 \graphicspath{{figures/}{{../figures/}{{./}}}}
@@ -48,26 +51,26 @@
   {\normalfont\normalsize\bfseries}}
 % Tighten section/subsection spacing natively (safe with svmult)
 \renewcommand\section{\@startsection{section}{1}{\z@}%
-  {-10\p@ \@plus -2\p@ \@minus -2\p@}%
-  {4\p@ \@plus 1\p@ \@minus 1\p@}%
+  {-8.5\p@ \@plus -2\p@ \@minus -1\p@}%
+  {3\p@ \@plus 1\p@ \@minus 1\p@}%
   {\normalfont\large\bfseries\boldmath}}
 \renewcommand\subsection{\@startsection{subsection}{2}{\z@}%
-  {-8\p@ \@plus -2\p@ \@minus -2\p@}%
-  {3\p@ \@plus 1\p@ \@minus 1\p@}%
+  {-6.5\p@ \@plus -2\p@ \@minus -1\p@}%
+  {2\p@ \@plus 1\p@ \@minus 1\p@}%
   {\normalfont\normalsize\bfseries\boldmath}}
 \makeatother
 
 % Spacing adjustments to guarantee 12-page ceiling without modifying text
-\setlength{\floatsep}{3pt plus 1pt minus 1pt}
-\setlength{\textfloatsep}{4pt plus 1pt minus 1pt}
-\setlength{\intextsep}{3pt plus 1pt minus 1pt}
+\setlength{\floatsep}{2.5pt plus 1pt minus 1pt}
+\setlength{\textfloatsep}{3.5pt plus 1pt minus 1pt}
+\setlength{\intextsep}{2.5pt plus 1pt minus 1pt}
 \setlength{\abovecaptionskip}{2pt plus 1pt minus 1pt}
 \setlength{\belowcaptionskip}{0pt}
-\setlength{\abovedisplayskip}{2pt plus 1pt minus 1pt}
-\setlength{\belowdisplayskip}{2pt plus 1pt minus 1pt}
+\setlength{\abovedisplayskip}{1.5pt plus 1pt minus 1pt}
+\setlength{\belowdisplayskip}{1.5pt plus 1pt minus 1pt}
 \setlength{\abovedisplayshortskip}{0pt plus 1pt}
 \setlength{\belowdisplayshortskip}{0pt plus 1pt}
-\renewcommand{\arraystretch}{0.85}
+\renewcommand{\arraystretch}{0.80}
 
 % Standard float-packing
 \renewcommand{\topfraction}{0.95}
@@ -105,7 +108,7 @@
 \fi
 
 \maketitle
-\vspace*{-14pt}
+\vspace*{-18pt}
 
 % ======================================================================
 % Abstract & Keywords
@@ -115,6 +118,7 @@
 \abstract{We create a diagnostic which combines task utility with an information theoretic measure of reliance, tracking it along a severity path $S$ in the range $[0,1]$. We then went on to evaluate this diagnostic on synthetic fusion systems and three open weight Vision-Language Models (Qwen2-VL-2B, SmolVLM-Instruct and Llava-1.5-7 B). The tasks are A-OKVQA and AI2D diagram reasoning. We also use the open ended generative format and run experiments with multiple donor pairing seeds. Our main result is that reliance is stable when the image is swapped (across datasets and formats). The difference in reliance is positive and significant ($\Delta \hat{R}(1) > 0$) with a Holm-adjusted p-value of 0.006 or less across six tests. We do however see a drop in accuracy during ended generation (utility inversion is $U_{\text{open}}(1) = -0.062$ for Qwen2-VL-2B). On the other hand while running the AI2D multiple choice tasks there was no measurable loss in accuracy found. The evidence does not support hypothesis H5 (95\% CI bound at $+0.016$). Our results are going to be dependent on how the unimodal baseline is defined. The degree of reliance in the ended tasks is also highly affected by the clean image generation paths.}
 
 \keywords{Multimodal Learning, Vision-Language Models, Retained Visual Reliance, Reliance-Utility Misalignment, Robustness Evaluation}
+\vspace*{-6pt}
 
 % ======================================================================
 % Section 1: Introduction
@@ -209,7 +213,7 @@ We validate the diagnostic on a synthetic fusion benchmark with known datagenera
 
 \begin{figure}[tb]
 \centering
-\includegraphics[width=0.68\textwidth]{figures/fig1_synthetic_two_panel.pdf}
+\includegraphics[width=0.60\textwidth]{figures/fig1_synthetic_two_panel.pdf}
 \caption{Synthetic benchmark ($N=2000$ test items per seed, 5 seeds, removed null baseline, bootstrap $B=1000$, seed 42). Left: utility $U(S)$ versus severity for Fixed, Partial, Gated, and Oracle models. Right: normalized reliance $\hat R(S)$. The Oracle receives the severity and serves as a positive control; among the other models, Gated has the lowest MI}
 \label{fig:synthetic}
 \end{figure}
@@ -227,7 +231,7 @@ We evaluate three open-weight VLMs: Qwen2-VL-2B-Instruct~\cite{wang2024qwen2vl},
 
 \begin{figure}[tb]
 \centering
-\includegraphics[width=0.66\textwidth]{figures/fig2_vlm_two_panel.pdf}
+\includegraphics[width=0.58\textwidth]{figures/fig2_vlm_two_panel.pdf}
 \caption{Utility (left) and normalized reliance (right) as a function of corruption severity for three VLMs under swapped (solid) and Gaussian (dashed) corruptions ($N = 500$ main sample, removedimage null baseline, bootstrap $B = 1000$, seed 42). Shaded bands are 95\% bootstrap intervals}
 \label{fig:vlm_curves}
 \end{figure}
@@ -317,7 +321,7 @@ Results for open ended generative reliance and utility are presented in Table~\r
 
 \begin{figure}[tb]
 \centering
-\includegraphics[width=0.68\textwidth]{figures/fig4_open_and_stability.pdf}
+\includegraphics[width=0.60\textwidth]{figures/fig4_open_and_stability.pdf}
 \caption{Extension evaluations on A-OKVQA: (a) Open-ended teacher-forced sequence reliance $\hat{R}_{\text{open}}(S)$ under swapped (solid) and Gaussian (dashed) corruptions; $y$-axis extends to 1.45 because Qwen2-VL-2B Gaussian reliance peaks at $\approx 1.34$ near $S = 0.125$ before decaying; (b) Donor derangement stability of terminal normalized reliance $\hat{R}(1)$ across permutation seeds $\{0,11,12,13\}$ with 95\% bootstrap confidence intervals}
 \label{fig:open_and_stability}
 \end{figure}
