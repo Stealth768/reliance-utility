@@ -40,7 +40,7 @@
 \maketitle
 
 \begin{abstract}
-This supplementary document provides a complete point-by-point response to all technical concerns raised by Reviewer~1 (R1.1--R1.12), structural and editorial recommendations from Reviewer~2 (R2.1--R2.8), and camera-ready checklist items from the Program Committee (C1--C6). Section~\ref{sec:summary_matrix} indexes every action taken in the camera-ready manuscript (\texttt{main.tex}) alongside its resolution status. Sections~\ref{sec:r1}--\ref{sec:committee} detail each response directly. Section~\ref{sec:supp_tables} presents Supplementary Tables~S1--S10 containing unnormalized/stabilized reliance metrics, floor-JSD decompositions, PSNR operator calibration, synthetic noise sweeps, full AI2D/open-ended statistics (including free-generation answer-change rates), $B=10{,}000$ paired bootstrap $p$-values, 4-seed ANOVA variance components, and complete reproducibility metadata. No unexecuted experiments or post-hoc extrapolations are disguised as pre-declared primary runs; scope boundaries are stated explicitly throughout.
+This supplement answers Reviewer~1 (R1.1--R1.12), Reviewer~2 (R2.1--R2.8), and Program Committee checks (C1--C6). Section~\ref{sec:summary_matrix} maps every item to \texttt{main.tex} and Supplementary Tables~S1--S10, which report raw/stabilized metrics, floor-JSD splits, PSNR calibration, noise sweeps, AI2D/open-ended breakdowns, $B=10{,}000$ bootstrap $p$-values, 4-seed ANOVA, and full implementation specs.
 \end{abstract}
 
 % ======================================================================
@@ -96,50 +96,45 @@ We thank Reviewer~1 for the detailed methodological comments, which helped tight
 \begin{description}[leftmargin=0pt,labelsep=0.5em]
 
 \item[\textbf{R1.1: Counterfactual validation of the JSD-based reliance metric to distinguish genuine semantic reliance from output distribution shifts.}]
-Output-distribution divergence alone does not mechanically verify semantic visual reasoning. To separate meaningful conditioning shifts from baseline stochasticity or generic noise, our protocol uses three behavioral controls (Sec.~3.2, Sec.~5--6, Tables~S1--S2):
+Output divergence alone does not mechanically prove semantic reasoning, so we apply three behavioral controls (Sec.~3.2, Sec.~5--6, Tables~S1--S2):
 \begin{enumerate}[label=(\alph*)]
-    \item \emph{Matched-PSNR Donor-Swap vs.\ Gaussian Counterfactuals:} Swapblend substitutes real, semantically incongruent donor images while matching Gaussian noise's pixel-level PSNR trajectory (Table~S4). Across all six pre-declared directional tests on A-OKVQA MC (Table~1), AI2D (Table~2), and Open-Ended generation (Table~3), incongruent real scenes produce substantially larger reliance than Gaussian noise ($\Delta\hat{R}(1) \in [+0.112, +0.513]$, Holm $p_{\text{adj}} \le 0.0006$ at $B=10{,}000$), showing that the divergence is not simply a reaction to low-level pixel destruction.
-    \item \emph{Floor-JSD and Top-1 Agreement Decomposition (Tables~S1--S2):} To measure how much JSD arises purely from baseline stochasticity rather than answer shifts, we computed item-level JSD restricted to cases where the corrupted prediction retains exact top-1 argmax agreement with the unimodal null (Table~S1, ``floor JSD''). Across Qwen2-VL-2B ($N=500$), this floor is $0.0047$ bits (floor fraction $=3.55\%$), giving a $28.18\times$ signal-to-floor ratio relative to swapblend $R(1)=0.1337$. For SmolVLM ($43.24\%$ floor fraction) and LLaVA-1.5-7B ($42.36\%$ floor fraction), swapblend divergence still exceeds the floor by $2.31\times$ and $2.36\times$.
-    \item \emph{Explicit Scope Boundary:} As noted in Sec.~3.2 and Limitation~8, JSD serves as a black-box \emph{behavioral proxy}; isolating causal semantic grounding from visual-token conditioning via same-category object edits and intermediate-layer attention probing is left for future mechanistic work.
+    \item \emph{Matched-PSNR Swapblend vs.\ Gaussian Counterfactuals:} Incongruent donor scenes yield higher reliance than PSNR-matched Gaussian noise across all six directional tests (Tables~1--3; $\Delta\hat{R}(1) \in [+0.112, +0.513]$, Holm $p_{\text{adj}} \le 0.0006$ at $B=10{,}000$), ruling out pure pixel-destruction effects.
+    \item \emph{Floor-JSD Decomposition (Tables~S1--S2):} On items retaining top-1 argmax agreement with $B_{\text{null}}$, floor JSD is $0.0047$ bits for Qwen2-VL-2B ($3.55\%$ floor fraction, $28.18\times$ swap-to-floor ratio against $R(1)=0.1337$) and stays $\le 43.24\%$ for SmolVLM ($2.31\times$) and LLaVA-1.5-7B ($2.36\times$).
+    \item \emph{Scope Boundary:} JSD remains a behavioral proxy (Sec.~3.2, Limitation~8); same-category object edits and internal attention probing are left for future work.
 \end{enumerate}
 
 \item[\textbf{R1.2: Address denominator instability in $\hat{R}(S)=R(S)/R(0)$ (especially Table~5) via alternative normalizations and raw reliance.}]
-In Sec.~3.2 (Eq.~1--2), we added additive Laplace-stabilized relative reliance $\hat{R}_{\epsilon}(S) = R(S)/(R(0) + \epsilon)$ (with $\epsilon = 0.05$) and unnormalized misalignment $\mi_{\text{raw}} = \frac{1}{1-S^*}\int_{S^*}^1 R(S)\,dS$ alongside $\hat{R}(S)$. Section~7, Table~5, and Limitation~3 now report raw $R(0)$, raw $R(1)$, normalized $\hat{R}(1)$, normalized $\mi$, and raw $\mi_{\text{raw}}$ together. Table~S3 provides the full dropout series including $\hat{R}_{0.05}(1) \in [1.603, 4.272]$, confirming that denominator shrinkage ($R(0): 0.331 \to 0.024$) rather than rising raw reliance drives normalized ratio expansion.
+Sec.~3.2 (Eq.~1--2), Sec.~7, Table~5, and Limitation~3 add additive stabilized reliance $\hat{R}_{\epsilon}(S) = R(S)/(R(0) + 0.05)$ and raw $\mi_{\text{raw}}$ alongside $\hat{R}(S)$. Table~S3 confirms $\hat{R}_{0.05}(1)$ stays bounded in $[1.603, 4.272]$ while $R(0)$ collapses ($0.331 \to 0.024$).
 
 \item[\textbf{R1.3: Justify uniqueness and continuity assumptions underlying $S^*$ and $\mi$ in Eq.~(2) (previously Eq.~(3)).}]
-In Sec.~3.2 (Eq.~2), we define the crossing point formally via the infimum operator $S^* = \inf \{S \in [0, 1] \mid U_{\text{smooth}}(S) \le 0\}$ over the 3-point moving-average utility trajectory $U_{\text{smooth}}(S)$, taking $S^* = 1$ when $U_{\text{smooth}}(S) > 0$ on $[0,1]$. Taking the infimum on compact $[0,1]$ guarantees a unique, well-defined threshold even if finite-sample utility curves oscillate locally. Between evaluated discrete grid points $S \in \{0.0, 0.125, \dots, 1.0\}$ (or step $0.05$ on synthetic data), $\hat{R}(S)$ and $R(S)$ are piecewise-linearly interpolated, ensuring bounded Riemann integrability over $[S^*, 1]$. When $S^* = 1$, $\mi$ is undefined, and bootstrap non-crossing fractions are recorded in \texttt{results/derived/vlm\_main\_summary.csv} (e.g., Qwen2-VL-2B swapblend yields usable crossings in $51.9\%$ of main and $98.6\%$ of replication resamples; Gaussian paths yield $100\%$ edge non-crossings for several runs where $S^*=1$).
+Sec.~3.2 (Eq.~2) defines $S^* = \inf \{S \in [0, 1] \mid U_{\text{smooth}}(S) \le 0\}$ over a 3-point smoothed utility curve (defaulting to $S^* = 1$ if strictly positive), guaranteeing uniqueness despite local noise. Piecewise-linear interpolation over the discrete $S$ grid ensures integrability of $\mi/\mi_{\text{raw}}$, and bootstrap non-crossing fractions are logged in \texttt{results/derived/vlm\_main\_summary.csv}.
 
 \item[\textbf{R1.4: Quantitatively calibrate swap blending, Gaussian noise, and patch occlusion at equivalent severity values.}]
-In Sec.~3.1 and Table~S4, we calibrate image-space PSNR across operators. Because \texttt{gaussian\_blend} samples pixel noise from $\mathcal{N}(128, \sigma_{\text{img}})$ matched to each clean image's empirical pixel standard deviation $\sigma_{\text{img}}$, convex blending $(1-S)\cdot\text{img} + S\cdot\text{corruption}$ produces quadratic MSE scaling ($\text{MSE}(S) \approx 2 S^2 \sigma_{\text{img}}^2$) for both Swapblend and Gaussian Blend. Swapblend and Gaussian Blend match PSNR within $\le 0.1$\,dB at $S=0.25$ ($22.5\text{--}22.6$\,dB), $S=0.50$ ($16.5\text{--}16.6$\,dB), and $S=1.00$ ($10.5\text{--}10.6$\,dB). Patch occlusion masks fraction $S$ of $28\times 28$ blocks with constant gray $128$, giving linear MSE scaling ($\text{MSE}(S) \approx S \sigma_{\text{img}}^2$) and PSNR values of $19.5\text{--}19.6$\,dB ($S=0.25$), $16.5\text{--}16.6$\,dB ($S=0.50$), and $13.5\text{--}13.6$\,dB ($S=1.00$).
+Per Sec.~3.1 and Table~S4, variance-matched Gaussian noise $\mathcal{N}(128, \sigma_{\text{img}})$ gives quadratic MSE scaling ($\approx 2S^2\sigma_{\text{img}}^2$) matching Swapblend within $\le 0.1$\,dB ($22.5\text{--}22.6$, $16.5\text{--}16.6$, and $10.5\text{--}10.6$\,dB at $S=0.25, 0.50, 1.00$). Patch occlusion ($28\times 28$ gray-$128$ blocks) scales linearly ($19.5\text{--}19.6$, $16.5\text{--}16.6$, $13.5\text{--}13.6$\,dB).
 
 \item[\textbf{R1.5: Extend the synthetic benchmark (Sec.~4) across distributions/noise levels to verify MI ranking generalization.}]
-In Sec.~4 and Table~S5, we evaluated all four architectures across three modality-A noise levels $\sigma_A \in \{0.3, 0.5, 0.8\}$ (5 seeds per cell, $N=2000$ test items/seed, \texttt{removed} null baseline), alongside the \texttt{SharpGatedModel} gate-steepness sweep ($\gamma \in \{0.5, 1.0, 2.0, 4.0, 8.0, 16.0\}$) and alternate null baselines (\texttt{removed}, \texttt{zeros}, \texttt{mean}) in \texttt{results/derived/synthetic\_summary\_v04.csv}. As shown in Table~S5, the architectural ranking $\mi(\text{OracleGatedModel}) < \mi(\text{GatedModel}) < \mi(\text{PartialGatedModel}) < \mi(\text{FixedModel})$ holds across every noise level ($\sigma_A=0.3$: $0.128 < 0.907 < 1.605 < 1.709$; $\sigma_A=0.8$: $0.014 < 0.635 < 1.011 < 1.226$), and steeper gating ($\gamma \ge 4.0$) compresses \texttt{SharpGatedModel} $\mi$ into $[0.425, 0.470]$.
+In Sec.~4 and Table~S5, sweeping modality-A noise $\sigma_A \in \{0.3, 0.5, 0.8\}$ (5 seeds, $N=2000$/seed) preserves the exact ordering $\mi(\text{Oracle}) < \mi(\text{Gated}) < \mi(\text{Partial}) < \mi(\text{Fixed})$ across every noise level and null baseline (\texttt{synthetic\_summary\_v04.csv}). Gate sharpness $\gamma \ge 4.0$ tightens \texttt{SharpGatedModel} $\mi$ into $[0.425, 0.470]$.
 
 \item[\textbf{R1.6: Investigate whether retained reliance under swapped images (Table~1) originates from visual-token conditioning, language priors, or irrelevant image-region attention.}]
-Three behavioral controls in Sec.~5, Limitation~8, and Tables~S1--S2 help separate these factors at the output level:
-\begin{enumerate}[label=(\alph*)]
-    \item \emph{Language priors are subtracted by $B_{\text{null}}$:} Because $R(S) = \mathbb{E}_X[\jsd(B_m(S) \parallel B_{\text{null}})]$, purely text-only predictions matching the image-removed prompt cancel toward zero. The small floor JSD ($0.0047$ bits for Qwen2-VL-2B; Table~S1) indicates swapblend's $R(1)=0.1337$ is not merely language-prior noise.
-    \item \emph{Visual-token presence vs.\ natural spatial statistics:} Switching $B_{\text{null}}$ from \texttt{removed} (no visual tokens) to \texttt{black} (all-zero visual tokens; Table~S2) shifts LLaVA-1.5-7B swapblend pooled $\hat{R}(1)$ from $0.571$ $[0.522, 0.620]$ to $0.501$ $[0.451, 0.547]$ and changes Gaussian $U(1)$ sign ($-0.013 \to +0.001$), isolating sensitivity to dummy visual tokens. Meanwhile, Gaussian noise at $S=1$ keeps visual tokens present but flattens natural spatial covariance ($\hat{R}(1) \in [0.168, 0.381]$), whereas Swapblend preserves valid patch statistics and retains $\hat{R}(1) \in [0.470, 0.578]$.
-    \item \emph{Future Mechanistic Probing:} Distinguishing generic visual-token conditioning from semantic binding inside cross-attention layers is noted in Limitation~8 for internal probing work.
-\end{enumerate}
+Three controls isolate output sources (Sec.~5, Tables~S1--S2): $B_{\text{null}}$ removes text priors ($0.0047$-bit floor vs.\ $R(1)=0.1337$ on Qwen2-VL-2B); switching \texttt{removed} vs.\ \texttt{black} null shifts LLaVA pooled $\hat{R}(1)$ ($0.571 \to 0.501$) and Gaussian $U(1)$ ($-0.013 \to +0.001$) to isolate dummy visual tokens; and Gaussian noise flattens covariance ($\hat{R}(1) \in [0.168, 0.381]$) while Swapblend keeps patch statistics ($[0.470, 0.578]$). Internal cross-attention probing remains future work (Limitation~8).
 
 \item[\textbf{R1.7: Provide complete replication statistics and confidence intervals for all three models on AI2D (Table~2).}]
-Table~2 and Supplementary Table~S6 provide clean accuracies, \texttt{removed}-null accuracies, corrupted $S=1$ accuracies, $\hat{R}(1)$ CIs, and $U(1)$ CIs across Qwen2-VL-2B, SmolVLM-Instruct, and LLaVA-1.5-7B on AI2D Main ($N=500$, seed~0), along with the AI2D Replication sweep ($N=400$, seed~1) for Qwen2-VL-2B ($\hat{R}(1)=0.681$ $[0.586, 0.788]$ vs.\ Gaussian $0.233$ $[0.183, 0.289]$). Under our pre-declared compute budget, full 3-model replication was completed on A-OKVQA MC ($N=445$, Table~1), while AI2D replication covered Qwen2-VL-2B ($N=400$); SmolVLM and LLaVA AI2D replication shards remain left for future expansion.
+Table~2 and Table~S6 report clean, null, and $S=1$ accuracies with 95\% CIs on AI2D Main ($N=500$, all 3 models) plus Qwen2-VL-2B AI2D Replication ($N=400$: $\hat{R}(1)=0.681$ $[0.586, 0.788]$ vs.\ Gaussian $0.233$ $[0.183, 0.289]$). Under pre-declared compute budgets, full 3-model replication ran on A-OKVQA MC ($N=445$, Table~1), leaving SmolVLM/LLaVA AI2D replication for future work.
 
 \item[\textbf{R1.8: Compare teacher-forced sequence divergence with free-running generation to verify impact on actual generated answers.}]
-In open-ended evaluation (Sec.~6.2, Table~3), both teacher-forced sequence JSD along $A^*$ and \emph{unconstrained free-running greedy decoding} (up to 8 generated tokens) are run on every item. Table~S7 reports both sets of metrics from the saved shards: under Swapblend ($S=1$), free-generation normalized \textbf{answer-change rates} relative to $A^*$ reach \textbf{90.6\%} (Qwen2-VL-2B), \textbf{89.4\%} (SmolVLM-Instruct), and \textbf{84.0\%} (LLaVA-1.5-7B), dropping free-generation VQA soft accuracy from clean levels ($0.572\text{--}0.588$) below the unimodal null ($0.142\text{--}0.196$) to $0.097\text{--}0.135$ ($U_{\text{open}}(1) \in [-0.062, -0.045]$, all upper 95\% CI bounds $<0$). Teacher-forced divergence directly tracks downstream answer collapse.
+Open-ended evaluation (Sec.~6.2, Table~3) runs both teacher-forced JSD along $A^*$ and free greedy decoding ($\le 8$ tokens). Table~S7 shows Swapblend answer-change rates of $90.6\%$ (Qwen), $89.4\%$ (SmolVLM), and $84.0\%$ (LLaVA), dropping VQA soft accuracy from $0.572\text{--}0.588$ below null ($0.142\text{--}0.196$) to $0.097\text{--}0.135$ ($U_{\text{open}}(1) \in [-0.062, -0.045]$).
 
 \item[\textbf{R1.9: Increase bootstrap repetitions beyond 1,000 and clarify paired resampling units and dependencies.}]
-All pairwise differences $\Delta\hat{R}(1) = \hat{R}_{\text{swap}}(1) - \hat{R}_{\text{gauss}}(1)$ resample \emph{matched question indices} $i \in \{1,\dots,N\}$ identically across Swapblend and Gaussian trajectories (\texttt{paired item-level bootstrap}), preserving within-item covariance between corruption arms (Sec.~3.4, Sec.~6.4, Table~4, Limitation~2). Extending the six-test primary family $\{H4a, H4b, H4c, H6a, H6b, H6c\}$ to \textbf{$B = 10{,}000$} item-level resamples (seed~42) produces $k = 0/10{,}000$ tail violations across all six tests (Table~S8), refining the plus-one bound from $\hat{p} \le 1/1001 < 0.001$ ($p_{\text{adj}} \le 0.006$) to \textbf{$\hat{p} = 1/10001 < 0.0001$} and \textbf{Holm $p_{\text{adj}} \le 0.0006$}. Because the three architectures share benchmark item pools, Holm's step-down procedure enforces family-wise error control ($\alpha=0.05$) without assuming test independence.
+Paired tests resample matched question indices identically across Swapblend and Gaussian arms (Sec.~3.4, Table~4, Limitation~2). Re-running $\{H4a\text{--}c, H6a\text{--}c\}$ at $B=10{,}000$ resamples (seed~42) gives $k=0/10{,}000$ violations everywhere ($\hat{p}=1/10001 < 0.0001$, Holm $p_{\text{adj}} \le 0.0006$; Table~S8) with FWER control at $\alpha=0.05$.
 
 \item[\textbf{R1.10: Resolve the Table~5 contradiction where modality dropout raises unimodal accuracy yet increases normalized reliance.}]
-As shown in Sec.~7, Table~5, Limitation~3, and Table~S3, increasing modality-A dropout $p$ from $0.00$ to $0.50$ raises unimodal null accuracy ($0.562 \to 0.858$) while reducing clean reliance $R(0) = \mathbb{E}_X[\jsd(B_m(0)\parallel B_{\text{null}})]$ by $13.9\times$ ($0.331 \to 0.024$). Dividing by shrinking $R(0)$ inflates $\hat{R}(1) = R(1)/R(0)$ ($1.846 \to 8.362$) and $\mi$ ($1.657 \to 4.586$). Evaluating unnormalized $R(1)$ ($0.611 \to 0.452 \to 0.330 \to 0.148$), raw misalignment $\mi_{\text{raw}}$ ($0.548 \to 0.256 \to 0.178 \to 0.088$), and $\epsilon$-stabilized $\hat{R}_{0.05}(1) \in [1.603, 4.272]$ resolves the contradiction: dropout monotonically reduces raw misalignment, and normalized inflation is purely a small-denominator artifact.
+In Sec.~7, Table~5, and Table~S3, increasing Fashion-MNIST dropout $p$ ($0.00 \to 0.50$) raises null accuracy ($0.562 \to 0.858$) and shrinks $R(0)$ $13.9\times$ ($0.331 \to 0.024$), inflating $\hat{R}(1) = R(1)/R(0)$. Tracking raw $R(1)$ ($0.611 \to 0.148$), $\mi_{\text{raw}}$ ($0.548 \to 0.088$), and $\hat{R}_{0.05}(1) \in [1.603, 4.272]$ confirms dropout monotonically lowers raw misalignment.
 
 \item[\textbf{R1.11: Extend donor derangement testing beyond 4 seeds and report variance components.}]
-Table~S9 lists all 12 seed-by-model estimates and 95\% CIs across permutation seeds $\{0, 11, 12, 13\}$ ($N=500$, A-OKVQA MC; Sec.~6.3, Fig.~3(b), Limitation~6). Across all three models, 95\% CIs overlap broadly across seeds (empirical ranges: $0.048$ Qwen2-VL-2B, $0.050$ SmolVLM, $0.064$ LLaVA-1.5-7B). One-way ANOVA shows significant between-architecture separation ($F=7.793$, $p=0.0109$ exact SS decomposition; between-model $\eta^2 = 63.4\%$, within-model residual $36.6\%$, $\sqrt{\text{MSE}} = 0.0247$; \texttt{rebuttal\_quick\_metrics.py} variance-of-means approximation yields $F=7.751, p=0.0110, 66.0\% / 34.0\%, \sigma_{\text{donor}} = 0.0227$). Expanding permutation runs beyond four seeds on larger GPU budgets is noted as future work.
+Table~S9 reports all 12 seed-by-model estimates across $\{0, 11, 12, 13\}$ ($N=500$; empirical ranges $0.048\text{--}0.064$, overlapping CIs; Sec.~6.3, Fig.~3(b)). One-way ANOVA attributes most variance to architecture rather than seed ($F=7.793, p=0.0109$, $63.4\%/36.6\%$, $\sqrt{\text{MSE}}=0.0247$; \texttt{rebuttal\_quick\_metrics.py} gives $F=7.751, p=0.0110, 66.0\%/34.0\%, \sigma_{\text{donor}}=0.0227$), with $>4$-seed sweeps left for future GPU runs (Limitation~6).
 
 \item[\textbf{R1.12: Report exact model checkpoints, inference settings, preprocessing, corruptions, hardware, and scripts for reproducibility.}]
-Sec.~3.4 (``Reproducibility Specifications'') and Table~S10 list all model identifiers, 4-bit NF4 quantization parameters, deterministic greedy decoding configuration ($T=0.0$, top-$p=1.0$, batch size 1), corruption formulations and grid ($S \in \{0, 0.125, \dots, 1.0\}$), fixed seeds (\texttt{0, 1, 42, \{0,11,12,13\}}), NVIDIA T4/A100 GPU environments, and repository scripts (\texttt{src/}, \texttt{scripts/}).
+Sec.~3.4 and Table~S10 specify all HuggingFace checkpoints, 4-bit NF4 quantization, deterministic decoding ($T=0.0$, top-$p=1.0$, batch~1), corruption settings, dataset links, fixed seeds (\texttt{0, 1, 42, \{0,11,12,13\}}), T4/A100 hardware, and repo scripts (\texttt{src/}, \texttt{scripts/}).
 
 \end{description}
 
@@ -148,32 +143,30 @@ Sec.~3.4 (``Reproducibility Specifications'') and Table~S10 list all model ident
 \label{sec:r2}
 % ======================================================================
 
-We thank Reviewer~2 for clear structural and presentation recommendations that improved the clarity and organization of the paper.
-
 \begin{description}[leftmargin=0pt,labelsep=0.5em]
 \item[\textbf{R2.1: Start with an Introduction covering motivation, main contributions, and paper organization.}]
-Section~1 opens directly with motivation (distinguishing information destruction from retained behavioral reliance), lists our contributions (\texttt{\textbackslash paragraph\{Contributions.\}}), and outlines Sections~2--9 (\texttt{\textbackslash paragraph\{Paper Organization.\}}).
+Sec.~1 starts with motivation, explicit Contributions, and Paper Organization (Secs.~2--9).
 
 \item[\textbf{R2.2: Extend the Literature Review section.}]
-Section~2 was expanded into three parts covering (a) Modality Sensitivity and Robustness Benchmarking~\cite{saxena2026robustbench,deng2025words,cai2025interference}, (b) Modality Conflict, Priors, and Interference~\cite{deng2025words,cai2025interference,antol2015vqa,goyal2017making,agrawal2018dont,gupta2022swapmix}, and (c) Diagrammatic Reasoning and Counterfactual Grounding~\cite{kembhavi2016diagram,antol2015vqa}.
+Sec.~2 expands Related Work into three subsections citing 15 references~\cite{saxena2026robustbench,deng2025words,cai2025interference,antol2015vqa,goyal2017making,agrawal2018dont,gupta2022swapmix,kembhavi2016diagram}.
 
 \item[\textbf{R2.3: Present a comparative study in graphical form.}]
-Three multi-panel vector figures show comparative behavior directly: Fig.~1 (synthetic Fixed/Partial/Gated/Oracle models), Fig.~2 (Qwen2-VL-2B vs.\ SmolVLM vs.\ LLaVA-1.5-7B on A-OKVQA MC), and Fig.~3 (open-ended generative reliance curves and 4-seed donor derangement stability).
+Figs.~1--3 present comparative multi-panel curves and 4-seed stability intervals.
 
 \item[\textbf{R2.4: Improve language where linguistic errors exist.}]
-During camera-ready revision, newly added passages, technical definitions, captions, and table notes were revised for clarity and consistent terminology while keeping authentic authorial writing intact; this supplementary document has also been carefully proofread.
+Camera-ready additions, captions, and formulas were revised for clarity while retaining authorial prose; this supplement is proofread throughout.
 
 \item[\textbf{R2.5: Discuss Limitations before the Conclusion.}]
-Section~8 (\texttt{Discussion and Limitations}) immediately precedes Section~9 (\texttt{Conclusion}), detailing eight methodological, computational, and interpretive limitations.
+Sec.~8 (\texttt{Discussion and Limitations}) immediately precedes Conclusion (Sec.~9) with eight explicit limitations.
 
 \item[\textbf{R2.6: Add more results and discussion.}]
-Beyond A-OKVQA MC (Table~1), the camera-ready paper adds AI2D diagram reasoning (Sec.~6.1, Table~2), open-ended generation (Sec.~6.2, Table~3, Fig.~3(a)), 4-seed donor stability and ANOVA (Sec.~6.3, Fig.~3(b)), Holm-Bonferroni hypothesis testing (Sec.~6.4, Table~4), Fashion-MNIST modality dropout (Sec.~7, Table~5), and expanded synthetic sweeps (Sec.~4, Fig.~1), supported by Supplementary Tables~S1--S10.
+Secs.~6--7 add AI2D, Open-Ended generation, 4-seed ANOVA, Holm tests, Fashion-MNIST dropout, and Tables~S1--S9.
 
 \item[\textbf{R2.7: Cite all references in the text.}]
-All 15 bibliography entries are cited explicitly via \texttt{\textbackslash cite\{...\}} inside Sections~1--7 (zero uncited entries and zero missing keys).
+All 15 references in the bibliography are cited in Secs.~1--7 (0 uncited, 0 missing).
 
 \item[\textbf{R2.8: Provide higher-resolution figures.}]
-All figures (Figs.~1--3) are embedded as lossless vector PDFs rather than raster bitmaps so lines and typography stay sharp at any zoom level.
+Figs.~1--3 use lossless vector PDFs rather than raster bitmaps.
 \end{description}
 
 % ======================================================================
@@ -182,12 +175,7 @@ All figures (Figs.~1--3) are embedded as lossless vector PDFs rather than raster
 % ======================================================================
 
 \begin{description}[leftmargin=0pt,labelsep=0.5em]
-\item[\textbf{C1 (Dataset Links):}] Public URLs for A-OKVQA, AI2D, and Fashion-MNIST are included in Sec.~3.4 (\texttt{Reproducibility Specifications}) and Table~S10.
-\item[\textbf{C2 (Implementation Details):}] Full model checkpoints, 4-bit NF4 quantization settings, deterministic greedy decoding parameters, hardware environments, random seeds, and software versions are reported in Sec.~3.4 and Table~S10.
-\item[\textbf{C3 (Complete Reference Information):}] All 15 entries in \texttt{References} follow Springer \texttt{spmpsci}/LNNS conventions with full author lists, titles, venues, LNCS volume/page numbers (where applicable), years, and DOI/arXiv links.
-\item[\textbf{C4 (Reference Validity \& Zero Self-Citations):}] Every citation was verified against canonical publication/preprint metadata; zero author self-citations exist.
-\item[\textbf{C5 (Proofreading \& Originality):}] Camera-ready text was written and manually checked in authentic authorial prose.
-\item[\textbf{C6 (Editable Equations \& Tables):}] All equations (Eq.~1--3) and tables (Tables~1--5) are typeset natively in LaTeX (\texttt{amsmath} / \texttt{booktabs}), not embedded images.
+\item[\textbf{C1--C6:}] Public dataset links (A-OKVQA, AI2D, Fashion-MNIST) and full implementation details appear in Sec.~3.4 and Table~S10; all 15 references follow Springer LNNS format with zero self-citations; all prose was manually checked; and Eq.~(1)--(3) and Tables~1--5 are editable LaTeX.
 \end{description}
 
 % ======================================================================
