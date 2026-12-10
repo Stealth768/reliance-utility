@@ -1,34 +1,39 @@
 %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
 % paper_extended/supplementary.tex
-% Supplementary Material & Point-by-Point Response to Reviewers
+% Supplementary Material & Visual/Tabular Response to Reviewers
 % Submission: Measuring Retained Visual Reliance and Utility Misalignment
 %             in Vision-Language Models
 %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
 \PassOptionsToPackage{hyphens}{url}
 \documentclass[10pt,a4paper]{article}
 
-\usepackage[margin=0.85in]{geometry}
+\usepackage[margin=0.8in]{geometry}
 \usepackage[T1]{fontenc}
 \usepackage[utf8]{inputenc}
 \usepackage{lmodern}
 \usepackage{amsmath,amssymb}
+\usepackage{graphicx}
 \usepackage{booktabs}
 \usepackage{array}
 \usepackage{tabularx}
-\usepackage{longtable}
+\usepackage{adjustbox}
+\usepackage{float}
 \usepackage[hidelinks]{hyperref}
 \usepackage{xurl}
 \usepackage{microtype}
 \usepackage{enumitem}
 
+\graphicspath{{figures/}{{../figures/}{{./}}}}
 \setlength{\emergencystretch}{1.5em}
-\renewcommand{\arraystretch}{1.12}
-\setlist{topsep=3pt,itemsep=2pt,parsep=0pt}
+\setlength{\parindent}{0pt}
+\setlength{\parskip}{5pt}
+\renewcommand{\arraystretch}{1.15}
+\setlist{topsep=2pt,itemsep=2pt,parsep=0pt,leftmargin=1.4em}
 
 \newcommand{\mi}{\text{MI}}
 \newcommand{\jsd}{\text{JSD}}
 
-\title{\textbf{Supplementary Material \& Point-by-Point Response to Reviewers}\\[4pt]
+\title{\textbf{Supplementary Material \& Response to Reviewers}\\[4pt]
 \large Measuring Retained Visual Reliance and Utility Misalignment in Vision-Language Models}
 
 \author{Mohammed Farhan Siddiqui, Pallavi Joshi, Ankit Jain, and Uma Rani\textsuperscript{*}\\
@@ -40,7 +45,7 @@
 \maketitle
 
 \begin{abstract}
-This supplement answers Reviewer~1 (R1.1--R1.12), Reviewer~2 (R2.1--R2.8), and Program Committee checks (C1--C6). Section~\ref{sec:summary_matrix} maps every item to \texttt{main.tex} and Supplementary Tables~S1--S10, which report raw/stabilized metrics, floor-JSD splits, PSNR calibration, noise sweeps, AI2D/open-ended breakdowns, $B=10{,}000$ bootstrap $p$-values, 4-seed ANOVA, and full implementation specs.
+This supplement pairs visual diagnostics (Figs.~S1--S4) and quantitative breakdowns (Tables~S1--S10) with concise responses to Reviewer~1 (R1.1--R1.12), Reviewer~2 (R2.1--R2.8), and Program Committee items (C1--C6). All figures and tables derive directly from repository evaluation shards and verification scripts.
 \end{abstract}
 
 % ======================================================================
@@ -48,149 +53,137 @@ This supplement answers Reviewer~1 (R1.1--R1.12), Reviewer~2 (R2.1--R2.8), and P
 \label{sec:summary_matrix}
 % ======================================================================
 
-Table~\ref{tab:revision_index} maps all reviewer and committee items to sections/tables in the revised 12-page camera-ready manuscript and corresponding supplementary tables below.
-
-\begin{table}[h!]
+\begin{table}[H]
 \centering
-\caption{Summary mapping of Reviewer~1 (R1), Reviewer~2 (R2), and Program Committee (C) requirements.}
+\caption{Mapping of Reviewer~1 (R1), Reviewer~2 (R2), and Program Committee (C) items to \texttt{main.tex} and Supplementary Figures/Tables.}
 \label{tab:revision_index}
 {\footnotesize
-\begin{tabular}{@{}llll@{}}
+\begin{tabularx}{\textwidth}{@{}l >{\raggedright\arraybackslash}p{0.29\textwidth} >{\raggedright\arraybackslash}p{0.24\textwidth} X@{}}
 \toprule
-\textbf{ID} & \textbf{Reviewer / Committee Request} & \textbf{Camera-Ready Location} & \textbf{Action \& Supp. Ref.} \\
+\textbf{ID} & \textbf{Request Summary} & \textbf{Camera-Ready Location} & \textbf{Supporting Evidence} \\
 \midrule
-R1.1 & Counterfactual validation beyond raw JSD & Sec.~2.1, Sec.~3.2, Sec.~5--6, Lim.~8 & Behavioral controls (Tables~S1--S2) \\
-R1.2 & Denominator instability in $\hat{R}(S)=R(S)/R(0)$ & Sec.~3.2, Sec.~7, Table~5, Lim.~3 & Raw \& $\epsilon$-stabilized metrics (Table~S3) \\
-R1.3 & Uniqueness \& continuity of $S^*$ and $\mi$ & Sec.~3.2, Eq.~(2) & Formal infimum def. (Sec.~\ref{sec:r1}) \\
-R1.4 & PSNR calibration of corruption operators & Sec.~3.1 & PSNR calibration (Table~S4) \\
-R1.5 & Synthetic benchmark distribution/noise sweep & Sec.~4, Fig.~1 & $\sigma_A$ \& $\gamma$ sweeps (Table~S5) \\
-R1.6 & Visual-token conditioning vs.\ priors/attention & Sec.~5, Lim.~8 & Floor/null ablations (Tables~S1--S2) \\
-R1.7 & AI2D replication statistics and CIs & Sec.~6.1, Table~2 & Full Main + Qwen Rep (Table~S6) \\
-R1.8 & Teacher forcing vs.\ free-running generation & Sec.~6.2, Table~3 & Free-gen comparison (Table~S7) \\
-R1.9 & $B=10{,}000$ bootstrap \& paired dependencies & Sec.~3.4, Sec.~6.4, Table~4, Lim.~2 & $B=10{,}000$ Holm check (Table~S8) \\
-R1.10 & Resolution of Table~5 dropout contradiction & Sec.~7, Table~5, Lim.~3 & $\mi_{\text{raw}}$ analysis (Table~S3) \\
-R1.11 & Donor derangement variance beyond 4 seeds & Sec.~6.3, Fig.~3(b), Lim.~6 & 4-seed ANOVA (Table~S9) \\
-R1.12 & Full checkpoints, settings, hardware, scripts & Sec.~3.4 & Reproducibility specs (Table~S10) \\
+R1.1 & Counterfactual validation beyond JSD & Sec.~2.1, 3.2, 5--6, Lim.~8 & Fig.~S1(b), Tables~S1--S2 \\
+R1.2 & Denominator instability in $\hat{R}(S)$ & Sec.~3.2, 7, Table~5, Lim.~3 & Fig.~S2, Table~S3 \\
+R1.3 & Uniqueness/continuity of $S^*$, $\mi$ & Sec.~3.2, Eq.~(2) & Infimum def., Sec.~\ref{sec:r1} \\
+R1.4 & PSNR operator calibration & Sec.~3.1 & Fig.~S1(a), Table~S4 \\
+R1.5 & Synthetic noise/distribution sweep & Sec.~4, Fig.~1 & Fig.~S3, Table~S5 \\
+R1.6 & Conditioning vs.\ priors/attention & Sec.~5, Lim.~8 & Fig.~S1(b), Tables~S1--S2 \\
+R1.7 & AI2D replication statistics \& CIs & Sec.~6.1, Table~2 & Fig.~S4, Table~S6 \\
+R1.8 & Teacher forcing vs.\ free generation & Sec.~6.2, Table~3 & Table~S7 \\
+R1.9 & $B=10{,}000$ bootstrap \& pairing & Sec.~3.4, 6.4, Table~4, Lim.~2 & Table~S8 \\
+R1.10 & Table~5 dropout contradiction & Sec.~7, Table~5, Lim.~3 & Fig.~S2, Table~S3 \\
+R1.11 & Donor stability beyond 4 seeds & Sec.~6.3, Fig.~3(b), Lim.~6 & Table~S9 (4-seed ANOVA) \\
+R1.12 & Reproducibility specs \& scripts & Sec.~3.4 & Table~S10 \\
 \midrule
-R2.1 & Start with Intro, contributions, organization & Sec.~1 & Added structured Intro \\
-R2.2 & Extend literature review & Sec.~2 (2.1--2.3), 15 refs & Expanded Related Work \\
-R2.3 & Graphical comparative study & Figs.~1, 2, 3 & Added 3 multi-panel figs \\
-R2.4 & Improve language & Secs.~1--9, Supp. & Revised \& proofread prose \\
-R2.5 & Limitations before Conclusion & Sec.~8 (Items~1--8) & Added 8 limitations \\
-R2.6 & Add more results and discussion & Sec.~6, Sec.~7, Sec.~8 & Added extension \& Tables~S1--S9 \\
-R2.7 & Cite all references in text & Secs.~1--7 (15/15 cited) & Verified all 15 citations \\
-R2.8 & Higher-resolution figures & Vector PDFs (Figs.~1--3) & Exported vector PDFs \\
+R2.1 & Structured Intro \& organization & Sec.~1 & Motivation, Contributions, Plan \\
+R2.2 & Extended literature review & Sec.~2 (2.1--2.3) & 15 cited references \\
+R2.3 & Graphical comparative study & Figs.~1--3 & Figs.~S1--S4 \\
+R2.4 & Language revision & Secs.~1--9, Supp. & Revised technical passages \\
+R2.5 & Limitations before Conclusion & Sec.~8 (Items~1--8) & 8 explicit limitations \\
+R2.6 & Expanded results \& discussion & Secs.~6--8 & Fig.~S4, Tables~S1--S9 \\
+R2.7 & Cite all references in text & Secs.~1--7 & All 15/15 cited \\
+R2.8 & High-resolution figures & Figs.~1--3 & Vector PDFs (300+ DPI equiv.) \\
 \midrule
-C1--C6 & Datasets, details, complete refs, editable math/tables & Sec.~3.4, Refs, Eq.~(1)--(3), Tab.~1--5 & Verified (Sec.~\ref{sec:committee}) \\
+C1--C6 & Links, details, refs, editable forms & Sec.~3.4, Refs, Eq.~(1)--(3) & Table~S10, editable LaTeX \\
 \bottomrule
-\end{tabular}}
+\end{tabularx}}
 \end{table}
 
 % ======================================================================
-\section{Point-by-Point Response to Reviewer 1}
+\section{Point-by-Point Summary: Reviewer 1}
 \label{sec:r1}
 % ======================================================================
 
-We thank Reviewer~1 for the detailed methodological comments, which helped tighten our mathematical definitions, normalization checks, PSNR calibration, and open-ended verification.
+\textbf{R1.1 (Counterfactual Validation):} Behavioral controls separate true shift from stochastic noise: (a) Swapblend exceeds PSNR-matched Gaussian noise across all six directional tests (Tables~1--3; $\Delta\hat{R}(1) \in [+0.112, +0.513]$, Holm $p_{\text{adj}} \le 0.0006$); (b) floor JSD under null top-1 agreement is $0.0047$ bits on Qwen2-VL-2B ($3.55\%$, $28.18\times$ swap-to-floor ratio) and $\le 43.24\%$ on SmolVLM/LLaVA (Fig.~S1(b), Tables~S1--S2); (c) internal attention probing remains future work (Limitation~8).
 
-\begin{description}[leftmargin=0pt,labelsep=0.5em]
+\textbf{R1.2 (Denominator Instability):} Sec.~3.2 (Eq.~1--2), Sec.~7, Table~5, and Limitation~3 add $\hat{R}_{0.05}(S) = R(S)/(R(0)+0.05)$ and raw $\mi_{\text{raw}}$. Fig.~S2 and Table~S3 show $\hat{R}_{0.05}(1) \in [1.603, 4.272]$ while $R(0)$ shrinks ($0.331 \to 0.024$).
 
-\item[\textbf{R1.1: Counterfactual validation of the JSD-based reliance metric to distinguish genuine semantic reliance from output distribution shifts.}]
-Output divergence alone does not mechanically prove semantic reasoning, so we apply three behavioral controls (Sec.~3.2, Sec.~5--6, Tables~S1--S2):
-\begin{enumerate}[label=(\alph*)]
-    \item \emph{Matched-PSNR Swapblend vs.\ Gaussian Counterfactuals:} Incongruent donor scenes yield higher reliance than PSNR-matched Gaussian noise across all six directional tests (Tables~1--3; $\Delta\hat{R}(1) \in [+0.112, +0.513]$, Holm $p_{\text{adj}} \le 0.0006$ at $B=10{,}000$), ruling out pure pixel-destruction effects.
-    \item \emph{Floor-JSD Decomposition (Tables~S1--S2):} On items retaining top-1 argmax agreement with $B_{\text{null}}$, floor JSD is $0.0047$ bits for Qwen2-VL-2B ($3.55\%$ floor fraction, $28.18\times$ swap-to-floor ratio against $R(1)=0.1337$) and stays $\le 43.24\%$ for SmolVLM ($2.31\times$) and LLaVA-1.5-7B ($2.36\times$).
-    \item \emph{Scope Boundary:} JSD remains a behavioral proxy (Sec.~3.2, Limitation~8); same-category object edits and internal attention probing are left for future work.
-\end{enumerate}
+\textbf{R1.3 (Uniqueness \& Continuity):} Sec.~3.2 (Eq.~2) defines $S^* = \inf \{S \in [0, 1] \mid U_{\text{smooth}}(S) \le 0\}$ over a 3-point smoothed curve ($S^*=1$ if strictly positive), guaranteeing uniqueness; piecewise-linear grid interpolation ensures integrability of $\mi/\mi_{\text{raw}}$, and non-crossing rates are recorded in \texttt{results/derived/vlm\_main\_summary.csv}.
 
-\item[\textbf{R1.2: Address denominator instability in $\hat{R}(S)=R(S)/R(0)$ (especially Table~5) via alternative normalizations and raw reliance.}]
-Sec.~3.2 (Eq.~1--2), Sec.~7, Table~5, and Limitation~3 add additive stabilized reliance $\hat{R}_{\epsilon}(S) = R(S)/(R(0) + 0.05)$ and raw $\mi_{\text{raw}}$ alongside $\hat{R}(S)$. Table~S3 confirms $\hat{R}_{0.05}(1)$ stays bounded in $[1.603, 4.272]$ while $R(0)$ collapses ($0.331 \to 0.024$).
+\textbf{R1.4 (PSNR Calibration):} Variance-matched Gaussian noise $\mathcal{N}(128, \sigma_{\text{img}})$ scales quadratically ($\text{MSE} \propto S^2$), matching Swapblend within $\le 0.1$\,dB ($22.6 \to 16.6 \to 10.6$\,dB across $S=0.25, 0.50, 1.00$), whereas $28\times 28$ patch occlusion scales linearly ($19.6 \to 16.6 \to 13.6$\,dB; Fig.~S1(a), Table~S4).
 
-\item[\textbf{R1.3: Justify uniqueness and continuity assumptions underlying $S^*$ and $\mi$ in Eq.~(2) (previously Eq.~(3)).}]
-Sec.~3.2 (Eq.~2) defines $S^* = \inf \{S \in [0, 1] \mid U_{\text{smooth}}(S) \le 0\}$ over a 3-point smoothed utility curve (defaulting to $S^* = 1$ if strictly positive), guaranteeing uniqueness despite local noise. Piecewise-linear interpolation over the discrete $S$ grid ensures integrability of $\mi/\mi_{\text{raw}}$, and bootstrap non-crossing fractions are logged in \texttt{results/derived/vlm\_main\_summary.csv}.
+\textbf{R1.5 (Synthetic Generalization):} Across modality-A noise $\sigma_A \in \{0.3, 0.5, 0.8\}$ (5 seeds, $N=2000$/seed) and all nulls (\texttt{synthetic\_summary\_v04.csv}), architectural ordering $\mi(\text{Oracle}) < \mi(\text{Gated}) < \mi(\text{Partial}) < \mi(\text{Fixed})$ holds cleanly (Table~S5). Fig.~S3 shows $\gamma \ge 4.0$ compresses \texttt{SharpGatedModel} $\mi$ into $[0.425, 0.470]$.
 
-\item[\textbf{R1.4: Quantitatively calibrate swap blending, Gaussian noise, and patch occlusion at equivalent severity values.}]
-Per Sec.~3.1 and Table~S4, variance-matched Gaussian noise $\mathcal{N}(128, \sigma_{\text{img}})$ gives quadratic MSE scaling ($\approx 2S^2\sigma_{\text{img}}^2$) matching Swapblend within $\le 0.1$\,dB ($22.5\text{--}22.6$, $16.5\text{--}16.6$, and $10.5\text{--}10.6$\,dB at $S=0.25, 0.50, 1.00$). Patch occlusion ($28\times 28$ gray-$128$ blocks) scales linearly ($19.5\text{--}19.6$, $16.5\text{--}16.6$, $13.5\text{--}13.6$\,dB).
+\textbf{R1.6 (Visual Tokens vs.\ Priors):} $B_{\text{null}}$ removes text priors (Table~S1); switching \texttt{removed} vs.\ \texttt{black} null shifts LLaVA pooled $\hat{R}(1)$ ($0.571 \to 0.501$) and Gaussian $U(1)$ ($-0.013 \to +0.001$; Table~S2); Gaussian noise flattens patch statistics ($\hat{R}(1) \in [0.168, 0.381]$) while Swapblend retains them ($[0.470, 0.578]$). Layer attribution remains future work (Limitation~8).
 
-\item[\textbf{R1.5: Extend the synthetic benchmark (Sec.~4) across distributions/noise levels to verify MI ranking generalization.}]
-In Sec.~4 and Table~S5, sweeping modality-A noise $\sigma_A \in \{0.3, 0.5, 0.8\}$ (5 seeds, $N=2000$/seed) preserves the exact ordering $\mi(\text{Oracle}) < \mi(\text{Gated}) < \mi(\text{Partial}) < \mi(\text{Fixed})$ across every noise level and null baseline (\texttt{synthetic\_summary\_v04.csv}). Gate sharpness $\gamma \ge 4.0$ tightens \texttt{SharpGatedModel} $\mi$ into $[0.425, 0.470]$.
+\textbf{R1.7 (AI2D Statistics \& Replication):} Fig.~S4 and Table~S6 provide full AI2D Main ($N=500$, all 3 models) and Qwen2-VL-2B Replication ($N=400$: $\hat{R}(1)=0.681$ $[0.586, 0.788]$ vs.\ Gaussian $0.233$ $[0.183, 0.289]$) accuracies and CIs; full 3-model replication ran on A-OKVQA MC ($N=445$, Table~1), with SmolVLM/LLaVA AI2D replication left for future compute budgets.
 
-\item[\textbf{R1.6: Investigate whether retained reliance under swapped images (Table~1) originates from visual-token conditioning, language priors, or irrelevant image-region attention.}]
-Three controls isolate output sources (Sec.~5, Tables~S1--S2): $B_{\text{null}}$ removes text priors ($0.0047$-bit floor vs.\ $R(1)=0.1337$ on Qwen2-VL-2B); switching \texttt{removed} vs.\ \texttt{black} null shifts LLaVA pooled $\hat{R}(1)$ ($0.571 \to 0.501$) and Gaussian $U(1)$ ($-0.013 \to +0.001$) to isolate dummy visual tokens; and Gaussian noise flattens covariance ($\hat{R}(1) \in [0.168, 0.381]$) while Swapblend keeps patch statistics ($[0.470, 0.578]$). Internal cross-attention probing remains future work (Limitation~8).
+\textbf{R1.8 (Teacher Forcing vs.\ Free Generation):} Table~S7 pairs teacher-forced $\hat{R}_{\text{open}}(1)$ with free greedy decoding ($\le 8$ tokens): Swapblend answer-change rates reach $90.6\%$ (Qwen), $89.4\%$ (SmolVLM), and $84.0\%$ (LLaVA), pulling VQA soft accuracy below null ($0.097\text{--}0.135 < 0.142\text{--}0.196$; $U_{\text{open}}(1) \in [-0.062, -0.045]$).
 
-\item[\textbf{R1.7: Provide complete replication statistics and confidence intervals for all three models on AI2D (Table~2).}]
-Table~2 and Table~S6 report clean, null, and $S=1$ accuracies with 95\% CIs on AI2D Main ($N=500$, all 3 models) plus Qwen2-VL-2B AI2D Replication ($N=400$: $\hat{R}(1)=0.681$ $[0.586, 0.788]$ vs.\ Gaussian $0.233$ $[0.183, 0.289]$). Under pre-declared compute budgets, full 3-model replication ran on A-OKVQA MC ($N=445$, Table~1), leaving SmolVLM/LLaVA AI2D replication for future work.
+\textbf{R1.9 ($B=10{,}000$ Paired Bootstrap):} Resampling matched question indices identically across corruption arms at $B=10{,}000$ (seed~42) yields $k=0/10{,}000$ violations across $\{H4a\text{--}c, H6a\text{--}c\}$ ($\hat{p}=1/10001 < 0.0001$, Holm $p_{\text{adj}} \le 0.0006$; Table~S8).
 
-\item[\textbf{R1.8: Compare teacher-forced sequence divergence with free-running generation to verify impact on actual generated answers.}]
-Open-ended evaluation (Sec.~6.2, Table~3) runs both teacher-forced JSD along $A^*$ and free greedy decoding ($\le 8$ tokens). Table~S7 shows Swapblend answer-change rates of $90.6\%$ (Qwen), $89.4\%$ (SmolVLM), and $84.0\%$ (LLaVA), dropping VQA soft accuracy from $0.572\text{--}0.588$ below null ($0.142\text{--}0.196$) to $0.097\text{--}0.135$ ($U_{\text{open}}(1) \in [-0.062, -0.045]$).
+\textbf{R1.10 (Table~5 Contradiction):} Fig.~S2 and Table~S3 resolve the ratio artifact: dropout $p: 0.00 \to 0.50$ shrinks $R(0)$ $13.9\times$ ($0.331 \to 0.024$), inflating $\hat{R}(1)$, while raw $R(1)$ ($0.611 \to 0.148$) and $\mi_{\text{raw}}$ ($0.548 \to 0.088$) drop monotonically.
 
-\item[\textbf{R1.9: Increase bootstrap repetitions beyond 1,000 and clarify paired resampling units and dependencies.}]
-Paired tests resample matched question indices identically across Swapblend and Gaussian arms (Sec.~3.4, Table~4, Limitation~2). Re-running $\{H4a\text{--}c, H6a\text{--}c\}$ at $B=10{,}000$ resamples (seed~42) gives $k=0/10{,}000$ violations everywhere ($\hat{p}=1/10001 < 0.0001$, Holm $p_{\text{adj}} \le 0.0006$; Table~S8) with FWER control at $\alpha=0.05$.
+\textbf{R1.11 (Donor Variance Components):} Table~S9 lists all 12 per-seed values ($\{0,11,12,13\}$, empirical ranges $0.048\text{--}0.064$). One-way ANOVA attributes variance mainly to architecture ($F=7.793, p=0.0109, 63.4\%/36.6\%, \sqrt{\text{MSE}}=0.0247$; \texttt{rebuttal\_quick\_metrics.py}: $F=7.751, p=0.0110, 66.0\%/34.0\%, \sigma_{\text{donor}}=0.0227$); $>4$-seed sweeps remain future work (Limitation~6).
 
-\item[\textbf{R1.10: Resolve the Table~5 contradiction where modality dropout raises unimodal accuracy yet increases normalized reliance.}]
-In Sec.~7, Table~5, and Table~S3, increasing Fashion-MNIST dropout $p$ ($0.00 \to 0.50$) raises null accuracy ($0.562 \to 0.858$) and shrinks $R(0)$ $13.9\times$ ($0.331 \to 0.024$), inflating $\hat{R}(1) = R(1)/R(0)$. Tracking raw $R(1)$ ($0.611 \to 0.148$), $\mi_{\text{raw}}$ ($0.548 \to 0.088$), and $\hat{R}_{0.05}(1) \in [1.603, 4.272]$ confirms dropout monotonically lowers raw misalignment.
-
-\item[\textbf{R1.11: Extend donor derangement testing beyond 4 seeds and report variance components.}]
-Table~S9 reports all 12 seed-by-model estimates across $\{0, 11, 12, 13\}$ ($N=500$; empirical ranges $0.048\text{--}0.064$, overlapping CIs; Sec.~6.3, Fig.~3(b)). One-way ANOVA attributes most variance to architecture rather than seed ($F=7.793, p=0.0109$, $63.4\%/36.6\%$, $\sqrt{\text{MSE}}=0.0247$; \texttt{rebuttal\_quick\_metrics.py} gives $F=7.751, p=0.0110, 66.0\%/34.0\%, \sigma_{\text{donor}}=0.0227$), with $>4$-seed sweeps left for future GPU runs (Limitation~6).
-
-\item[\textbf{R1.12: Report exact model checkpoints, inference settings, preprocessing, corruptions, hardware, and scripts for reproducibility.}]
-Sec.~3.4 and Table~S10 specify all HuggingFace checkpoints, 4-bit NF4 quantization, deterministic decoding ($T=0.0$, top-$p=1.0$, batch~1), corruption settings, dataset links, fixed seeds (\texttt{0, 1, 42, \{0,11,12,13\}}), T4/A100 hardware, and repo scripts (\texttt{src/}, \texttt{scripts/}).
-
-\end{description}
+\textbf{R1.12 (Reproducibility Specs):} Sec.~3.4 and Table~S10 list exact checkpoints, 4-bit NF4 setup, deterministic decoding ($T=0.0$, top-$p=1.0$), corruptions, dataset links, seeds, T4/A100 hardware, and verification scripts.
 
 % ======================================================================
-\section{Point-by-Point Response to Reviewer 2}
-\label{sec:r2}
+\section{Point-by-Point Summary: Reviewer 2 \& Committee}
+\label{sec:r2_committee}
 % ======================================================================
 
-\begin{description}[leftmargin=0pt,labelsep=0.5em]
-\item[\textbf{R2.1: Start with an Introduction covering motivation, main contributions, and paper organization.}]
-Sec.~1 starts with motivation, explicit Contributions, and Paper Organization (Secs.~2--9).
-
-\item[\textbf{R2.2: Extend the Literature Review section.}]
-Sec.~2 expands Related Work into three subsections citing 15 references~\cite{saxena2026robustbench,deng2025words,cai2025interference,antol2015vqa,goyal2017making,agrawal2018dont,gupta2022swapmix,kembhavi2016diagram}.
-
-\item[\textbf{R2.3: Present a comparative study in graphical form.}]
-Figs.~1--3 present comparative multi-panel curves and 4-seed stability intervals.
-
-\item[\textbf{R2.4: Improve language where linguistic errors exist.}]
-Camera-ready additions, captions, and formulas were revised for clarity while retaining authorial prose; this supplement is proofread throughout.
-
-\item[\textbf{R2.5: Discuss Limitations before the Conclusion.}]
-Sec.~8 (\texttt{Discussion and Limitations}) immediately precedes Conclusion (Sec.~9) with eight explicit limitations.
-
-\item[\textbf{R2.6: Add more results and discussion.}]
-Secs.~6--7 add AI2D, Open-Ended generation, 4-seed ANOVA, Holm tests, Fashion-MNIST dropout, and Tables~S1--S9.
-
-\item[\textbf{R2.7: Cite all references in the text.}]
-All 15 references in the bibliography are cited in Secs.~1--7 (0 uncited, 0 missing).
-
-\item[\textbf{R2.8: Provide higher-resolution figures.}]
-Figs.~1--3 use lossless vector PDFs rather than raster bitmaps.
-\end{description}
+\begin{itemize}
+    \item \textbf{R2.1 (Introduction):} Sec.~1 opens with motivation, Contributions, and Paper Organization (Secs.~2--9).
+    \item \textbf{R2.2 (Literature):} Sec.~2 expands Related Work across 3 subsections citing 15 references~\cite{saxena2026robustbench,deng2025words,cai2025interference,antol2015vqa,goyal2017making,agrawal2018dont,gupta2022swapmix,kembhavi2016diagram}.
+    \item \textbf{R2.3 (Graphical Comparisons):} Figs.~1--3 in \texttt{main.tex} and Figs.~S1--S4 below provide multi-panel visual comparisons.
+    \item \textbf{R2.4 (Language):} Camera-ready additions, captions, and formulas were revised for clarity while retaining authorial prose; this supplement is proofread throughout.
+    \item \textbf{R2.5 (Limitations):} Sec.~8 (\texttt{Discussion and Limitations}) precedes Conclusion (Sec.~9) with eight explicit items.
+    \item \textbf{R2.6 (Results \& Discussion):} Secs.~6--7 add AI2D, Open-Ended, 4-seed ANOVA, Holm tests, and dropout analysis (Fig.~S4, Tables~S1--S9).
+    \item \textbf{R2.7 (In-Text Citations):} All 15 bibliography entries are cited in Secs.~1--7 (0 uncited, 0 missing).
+    \item \textbf{R2.8 (Figure Resolution):} All main and supplementary figures are lossless vector PDFs.
+    \item \textbf{C1--C6 (Committee Checklist):} Dataset URLs and specs appear in Sec.~3.4 and Table~S10; all 15 references use complete LNNS metadata with zero self-citations; prose was manually verified; Eq.~(1)--(3) and Tables~1--5 are editable LaTeX.
+\end{itemize}
 
 % ======================================================================
-\section{Compliance with Program Committee Checklist}
-\label{sec:committee}
+\clearpage
+\section{Supplementary Figures}
+\label{sec:supp_figs}
 % ======================================================================
 
-\begin{description}[leftmargin=0pt,labelsep=0.5em]
-\item[\textbf{C1--C6:}] Public dataset links (A-OKVQA, AI2D, Fashion-MNIST) and full implementation details appear in Sec.~3.4 and Table~S10; all 15 references follow Springer LNNS format with zero self-citations; all prose was manually checked; and Eq.~(1)--(3) and Tables~1--5 are editable LaTeX.
-\end{description}
+\begin{figure}[H]
+\centering
+\includegraphics[width=0.95\textwidth]{fig_supp_psnr_and_floor.pdf}
+\caption{\textbf{Fig.~S1 (Supports R1.1, R1.4, R1.6):} (a) Image-space PSNR trajectories showing Swapblend and Gaussian Blend matched within $\le 0.1$\,dB ($\sigma_{\text{img}} \approx 54.5$); (b) A-OKVQA MC Swapblend raw reliance $R(1)$ versus null-agreement Floor JSD ($N=500$).}
+\label{fig:s1_psnr_floor}
+\end{figure}
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=0.95\textwidth]{fig_supp_dropout_diagnostics.pdf}
+\caption{\textbf{Fig.~S2 (Supports R1.2 \& R1.10):} Fashion-MNIST modality dropout ($N=5000$, 5 seeds). (a) Shrinking baseline $R(0)$ ($0.331 \to 0.024$) inflates $\hat{R}(1)$ while $\hat{R}_{0.05}(1)$ remains bounded and raw $R(1)$ drops; (b) raw $\mi_{\text{raw}}$ declines strictly monotonically ($0.548 \to 0.088$).}
+\label{fig:s2_dropout}
+\end{figure}
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=0.72\textwidth]{fig4_gamma_sweep_v04.pdf}
+\caption{\textbf{Fig.~S3 (Supports R1.5):} Synthetic benchmark \texttt{SharpGatedModel} $\gamma_{\text{scale}}$ sweep ($\sigma_A=0.5$, 5 seeds, \texttt{removed} null) with 95\% hierarchical CIs from \texttt{synthetic\_summary\_v04.csv}.}
+\label{fig:s3_gamma}
+\end{figure}
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=0.88\textwidth]{fig3_ai2d_two_panel.pdf}
+\caption{\textbf{Fig.~S4 (Supports R1.7, R2.3, R2.6):} AI2D Diagram Reasoning curves ($N=500$, \texttt{removed} null) for utility $U(S)$ (left) and normalized reliance $\hat{R}(S)$ (right) across Qwen2-VL-2B, SmolVLM, and LLaVA-1.5-7B.}
+\label{fig:s4_ai2d}
+\end{figure}
 
 % ======================================================================
+\clearpage
 \section{Supplementary Tables}
 \label{sec:supp_tables}
 % ======================================================================
 
-\begin{table}[h!]
+\begin{table}[H]
 \centering
-\caption{\textbf{Table S1 (Supports R1.1 \& R1.6):} Floor-JSD and item-level top-1 agreement decomposition on A-OKVQA MC (Main $N=500$ and Replication $N=445$, \texttt{removed} null baseline). ``Floor JSD'' measures $\jsd(B_m(1)\parallel B_{\text{null}})$ on items where corrupted prediction retains exact argmax agreement with $B_{\text{null}}$; ``Floor Frac'' ($N=500$, post hoc) divides raw floor JSD by swapblend $R(1)$.}
+\caption{\textbf{Table S1 (Supports R1.1 \& R1.6):} Floor-JSD and item-level top-1 agreement decomposition on A-OKVQA MC (Main $N=500$ and Replication $N=445$, \texttt{removed} null baseline).}
 \label{tab:s1_floor}
-{\footnotesize
+\begin{adjustbox}{max width=\textwidth}
+{\footnotesize\setlength{\tabcolsep}{4pt}
 \begin{tabular}{@{}llccccc@{}}
 \toprule
-\textbf{Model} & \textbf{Split ($N$)} & \textbf{Null Agree (\%)} & \textbf{Floor JSD (95\% CI)} & \textbf{Swap $R(1)$} & \textbf{Floor Frac} & \textbf{Ratio (Swap/Floor)} \\
+\textbf{Model} & \textbf{Split ($N$)} & \textbf{Null Agree (\%)} & \textbf{Floor JSD (95\% CI)} & \textbf{Swap $R(1)$} & \textbf{Floor Frac} & \textbf{Swap/Floor} \\
 \midrule
 Qwen2-VL-2B  & Main (500) & $49.0\%$ ($245/500$) & $0.0047$ $(0.0042, 0.0053)$ & $0.1337$ & $3.55\%$  & $28.18\times$ \\
 SmolVLM      & Main (500) & $48.0\%$ ($240/500$) & $0.0765$ $(0.0684, 0.0853)$ & $0.1770$ & $43.24\%$ & $2.31\times$  \\
@@ -201,13 +194,15 @@ SmolVLM      & Rep (445)  & $50.6\%$ ($225/445$) & $0.0519$ $(0.0423, 0.0622)$ &
 LLaVA-1.5-7B & Rep (445)  & $62.5\%$ ($278/445$) & $0.0500$ $(0.0412, 0.0588)$ & ---      & ---       & ---           \\
 \bottomrule
 \end{tabular}}
+\end{adjustbox}
 \end{table}
 
-\begin{table}[h!]
+\begin{table}[H]
 \centering
-\caption{\textbf{Table S2 (Supports R1.1 \& R1.6):} Pooled A-OKVQA MC ($N=945$, post hoc) null-baseline sensitivity (\texttt{removed} vs.\ \texttt{black} image null) and static behavioral baselines on Main ($N=500$, \texttt{results/derived/baseline\_metrics\_summary.csv}).}
+\caption{\textbf{Table S2 (Supports R1.1 \& R1.6):} Pooled A-OKVQA MC ($N=945$, post hoc) null-baseline sensitivity (\texttt{removed} vs.\ \texttt{black} null) and static Main ($N=500$) baselines.}
 \label{tab:s2_baselines}
-{\footnotesize
+\begin{adjustbox}{max width=\textwidth}
+{\footnotesize\setlength{\tabcolsep}{4pt}
 \begin{tabular}{@{}llccccc@{}}
 \toprule
 \textbf{Model} & \textbf{Null ($N=945$)} & \textbf{Null Acc} & \textbf{Swap $\hat{R}(1)$ (95\% CI)} & \textbf{Swap $U(1)$ (95\% CI)} & \textbf{Gauss $U(1)$} & \textbf{Main VRS / VBR / VHR} \\
@@ -220,13 +215,15 @@ LLaVA-1.5-7B & \texttt{removed} & $0.490$ & $0.571$ $(0.522, 0.620)$ & $-0.037$ 
              & \texttt{black}   & $0.476$ & $0.501$ $(0.451, 0.547)$ & $-0.023$ $(-0.056, +0.008)$ & $+0.001$ & \\
 \bottomrule
 \end{tabular}}
+\end{adjustbox}
 \end{table}
 
-\begin{table}[h!]
+\begin{table}[H]
 \centering
-\caption{\textbf{Table S3 (Supports R1.2 \& R1.10):} Full resolution of Table~5 Fashion-MNIST modality dropout ($N=5000$, 5 seeds). Both raw reliance $R(1)$, raw $\mi_{\text{raw}}$, and additive $\epsilon$-stabilized reliance $\hat{R}_{\epsilon=0.05}(1)=R(1)/(R(0)+0.05)$ decline after $p \ge 0.10$ without denominator blow-up.}
+\caption{\textbf{Table S3 (Supports R1.2 \& R1.10):} Fashion-MNIST modality dropout ($N=5000$, 5 seeds) raw, normalized, and $\epsilon$-stabilized reliance.}
 \label{tab:s3_dropout}
-{\footnotesize
+\begin{adjustbox}{max width=\textwidth}
+{\footnotesize\setlength{\tabcolsep}{5pt}
 \begin{tabular}{@{}ccccccccc@{}}
 \toprule
 $p$ & \textbf{Clean Acc} & \textbf{Null Acc} & \textbf{Acc ($S=1$)} & $R(0)$ & $R(1)$ & $\hat{R}(1)$ & $\hat{R}_{0.05}(1)$ & $\mi_{\text{raw}}$ \\
@@ -237,13 +234,14 @@ $0.25$ & $0.884$ & $0.848$ & $0.555$ & $0.040$ & $0.330$ & $8.362$ & $3.691$ & $
 $0.50$ & $0.882$ & $0.858$ & $0.726$ & $0.024$ & $0.148$ & $6.200$ & $2.001$ & $0.088$ \\
 \bottomrule
 \end{tabular}}
+\end{adjustbox}
 \end{table}
 
-\begin{table}[h!]
+\begin{table}[H]
 \centering
-\caption{\textbf{Table S4 (Supports R1.4):} Pixel-space PSNR calibration across corruption operators on representative natural-image variance ($\sigma_{\text{img}} \approx 54.5$ around mean $128$, distinct seeds). Swapblend and Gaussian Blend exhibit quadratic MSE scaling ($\text{MSE} \propto S^2$); Patch Masking scales linearly ($\text{MSE} \propto S$).}
+\caption{\textbf{Table S4 (Supports R1.4):} Pixel-space PSNR calibration across operators ($\sigma_{\text{img}} \approx 54.5$, mean $128$, distinct seeds).}
 \label{tab:s4_psnr}
-{\footnotesize
+{\footnotesize\setlength{\tabcolsep}{6pt}
 \begin{tabular}{@{}lcccc@{}}
 \toprule
 \textbf{Operator} & \textbf{MSE Scaling} & \textbf{PSNR ($S=0.25$)} & \textbf{PSNR ($S=0.50$)} & \textbf{PSNR ($S=1.00$)} \\
@@ -255,14 +253,15 @@ Patch Occlusion & $S \sigma^2$    & $19.59$\,dB & $16.57$\,dB & $13.56$\,dB \\
 \end{tabular}}
 \end{table}
 
-\begin{table}[h!]
+\begin{table}[H]
 \centering
-\caption{\textbf{Table S5 (Supports R1.5):} Synthetic benchmark generalization across modality-A noise levels $\sigma_A \in \{0.3, 0.5, 0.8\}$ (5 seeds, $N=2000$/seed, \texttt{removed} null) and \texttt{SharpGatedModel} gate-sharpness sweep ($\gamma \in [0.5, 16.0]$, from \texttt{synthetic\_summary\_v04.csv}).}
+\caption{\textbf{Table S5 (Supports R1.5):} Synthetic modality-A noise sweep ($\sigma_A \in \{0.3, 0.5, 0.8\}$, 5 seeds, \texttt{removed} null) and \texttt{SharpGatedModel} $\gamma$-sweep (\texttt{synthetic\_summary\_v04.csv}).}
 \label{tab:s5_synthetic}
-{\footnotesize
+\begin{adjustbox}{max width=\textwidth}
+{\footnotesize\setlength{\tabcolsep}{5pt}
 \begin{tabular}{@{}lccc|lcc@{}}
 \toprule
-\textbf{Architecture ($\sigma_A$ Sweep)} & $\sigma_A=0.3$ $\mi$ & $\sigma_A=0.5$ $\mi$ & $\sigma_A=0.8$ $\mi$ & \textbf{SharpGatedModel ($\sigma_A=0.5$)} & \textbf{Point $\mi$} & \textbf{Hier.\ 95\% CI} \\
+\textbf{Architecture ($\sigma_A$ Sweep)} & $\sigma_A=0.3$ & $\sigma_A=0.5$ & $\sigma_A=0.8$ & \textbf{SharpGated ($\sigma_A=0.5$)} & \textbf{Point $\mi$} & \textbf{Hier.\ 95\% CI} \\
 \midrule
 FixedModel        & $1.709$ & $1.493$ & $1.226$ & $\gamma = 0.5$  & $0.862$ & $[0.782, 0.967]$ \\
 PartialGatedModel & $1.605$ & $1.300$ & $1.011$ & $\gamma = 1.0$  & $0.650$ & $[0.580, 0.758]$ \\
@@ -272,13 +271,15 @@ OracleGatedModel  & $0.128$ & $0.080$ & $0.014$ & $\gamma = 4.0$  & $0.470$ & $[
                   &         &         &         & $\gamma = 16.0$ & $0.425$ & $[0.321, 0.539]$ \\
 \bottomrule
 \end{tabular}}
+\end{adjustbox}
 \end{table}
 
-\begin{table}[h!]
+\begin{table}[H]
 \centering
-\caption{\textbf{Table S6 (Supports R1.7):} Expanded AI2D accuracy breakdown alongside Table~2 reliance and utility ($N=500$ Main, seed~0; $N=400$ Qwen Replication, seed~1; \texttt{removed} null baseline).}
+\caption{\textbf{Table S6 (Supports R1.7):} Expanded AI2D accuracy breakdown ($N=500$ Main, seed~0; $N=400$ Qwen Replication, seed~1; \texttt{removed} null).}
 \label{tab:s6_ai2d}
-{\footnotesize
+\begin{adjustbox}{max width=\textwidth}
+{\footnotesize\setlength{\tabcolsep}{5pt}
 \begin{tabular}{@{}llcccc@{}}
 \toprule
 \textbf{Model (Split)} & \textbf{Corruption} & \textbf{Clean Acc} & \textbf{Null Acc} & \textbf{Acc ($S=1$)} & $\hat{R}(1)$ (95\% CI) \\
@@ -298,16 +299,18 @@ Qwen2-VL-2B (Rep)   & Swapblend & $0.698$ & $0.565$ & $0.520$ & $0.681$ $(0.586,
                     & Patch     & $0.698$ & $0.565$ & $0.535$ & $0.081$ $(0.062, 0.107)$ \\
 \bottomrule
 \end{tabular}}
+\end{adjustbox}
 \end{table}
 
-\begin{table}[h!]
+\begin{table}[H]
 \centering
-\caption{\textbf{Table S7 (Supports R1.8):} Open-ended teacher-forced sequence reliance ($R_0$, $R_1$, $\hat{R}_{\text{open}}(1)$) paired with unconstrained free-generation greedy decoding VQA soft accuracies and normalized Answer-Change Rate at $S=1$ (\texttt{results/raw/vlm\_open/}; $N=500$ Qwen/SmolVLM, $N=375$ LLaVA).}
+\caption{\textbf{Table S7 (Supports R1.8):} Open-ended teacher-forced sequence reliance paired with free-generation VQA soft accuracies and normalized Answer-Change Rate at $S=1$ ($N=500$ Qwen/SmolVLM, $N=375$ LLaVA).}
 \label{tab:s7_open}
-{\footnotesize
+\begin{adjustbox}{max width=\textwidth}
+{\footnotesize\setlength{\tabcolsep}{4pt}
 \begin{tabular}{@{}llcccccc@{}}
 \toprule
-\textbf{Model} & \textbf{Corruption} & \textbf{Clean Acc} & \textbf{Null Acc} & \textbf{Acc ($S=1$)} & \textbf{Ans Change ($S=1$)} & $R_{\text{open}}(0) \to R_{\text{open}}(1)$ & $\hat{R}_{\text{open}}(1)$ \\
+\textbf{Model} & \textbf{Corruption} & \textbf{Clean Acc} & \textbf{Null Acc} & \textbf{Acc ($S=1$)} & \textbf{Ans Change} & $R_{\text{open}}(0) \to R_{\text{open}}(1)$ & $\hat{R}_{\text{open}}(1)$ \\
 \midrule
 Qwen2-VL-2B  & Swapblend & $0.581$ & $0.163$ & $0.101$ & $90.6\%$ & $0.485 \to 0.408$ & $0.841$ \\
              & Gaussian  & $0.581$ & $0.163$ & $0.135$ & $86.2\%$ & $0.485 \to 0.159$ & $0.328$ \\
@@ -319,16 +322,18 @@ LLaVA-1.5-7B & Swapblend & $0.588$ & $0.196$ & $0.135$ & $84.0\%$ & $0.309 \to 0
              & Gaussian  & $0.588$ & $0.196$ & $0.158$ & $82.4\%$ & $0.309 \to 0.108$ & $0.349$ \\
 \bottomrule
 \end{tabular}}
+\end{adjustbox}
 \end{table}
 
-\begin{table}[h!]
+\begin{table}[H]
 \centering
-\caption{\textbf{Table S8 (Supports R1.9):} Item-level paired bootstrap resolution extension from $B=1{,}000$ to $B=10{,}000$ (seed~42, raw AI2D and open-ended shards). Zero resamples fell $\le 0$ across all six directional tests.}
+\caption{\textbf{Table S8 (Supports R1.9):} Item-level paired bootstrap resolution at $B=10{,}000$ (seed~42) across raw AI2D and open-ended shards.}
 \label{tab:s8_boot10k}
-{\footnotesize
+\begin{adjustbox}{max width=\textwidth}
+{\footnotesize\setlength{\tabcolsep}{5pt}
 \begin{tabular}{@{}llccccc@{}}
 \toprule
-\textbf{Hypothesis} & \textbf{Benchmark / Model} & $\Delta\hat{R}(1)$ & \textbf{95\% CI ($B=10{,}000$)} & \textbf{Tail $k$ ($\le 0$)} & \textbf{Raw $\hat{p}$} & \textbf{Holm $p_{\text{adj}}$} \\
+\textbf{Hyp.} & \textbf{Benchmark / Model} & $\Delta\hat{R}(1)$ & \textbf{95\% CI ($B=10{,}000$)} & \textbf{Tail $k$ ($\le 0$)} & \textbf{Raw $\hat{p}$} & \textbf{Holm $p_{\text{adj}}$} \\
 \midrule
 H4a & AI2D / Qwen2-VL-2B   & $+0.376$ & $[+0.301, +0.457]$ & $0 / 10{,}000$ & $0.00010$ & $0.00060$ \\
 H4b & AI2D / SmolVLM       & $+0.221$ & $[+0.128, +0.311]$ & $0 / 10{,}000$ & $0.00010$ & $0.00060$ \\
@@ -338,13 +343,15 @@ H6b & Open / SmolVLM       & $+0.257$ & $[+0.226, +0.289]$ & $0 / 10{,}000$ & $0
 H6c & Open / LLaVA-1.5-7B  & $+0.322$ & $[+0.282, +0.365]$ & $0 / 10{,}000$ & $0.00010$ & $0.00060$ \\
 \bottomrule
 \end{tabular}}
+\end{adjustbox}
 \end{table}
 
-\begin{table}[h!]
+\begin{table}[H]
 \centering
-\caption{\textbf{Table S9 (Supports R1.11):} Donor derangement stability across all four independent permutation seeds $\{0, 11, 12, 13\}$ on A-OKVQA MC ($N=500$, \texttt{removed} null). Exact one-way ANOVA yields $F = 7.793, p = 0.0109$ ($\eta^2 = 63.4\%$ between-model, $36.6\%$ within-model residual, $\sqrt{\text{MSE}} = 0.0247$; \texttt{rebuttal\_quick\_metrics.py} reports $F = 7.751, p = 0.0110, 66.0\% / 34.0\%, \sigma_{\text{donor}} = 0.0227$).}
+\caption{\textbf{Table S9 (Supports R1.11):} Donor derangement stability across seeds $\{0, 11, 12, 13\}$ on A-OKVQA MC ($N=500$, \texttt{removed} null). Exact ANOVA: $F=7.793, p=0.0109$ ($63.4\%/36.6\%, \sqrt{\text{MSE}}=0.0247$); \texttt{rebuttal\_quick\_metrics.py}: $F=7.751, p=0.0110, 66.0\%/34.0\%, \sigma_{\text{donor}}=0.0227$.}
 \label{tab:s9_donor}
-{\footnotesize
+\begin{adjustbox}{max width=\textwidth}
+{\footnotesize\setlength{\tabcolsep}{4pt}
 \begin{tabular}{@{}lccccc@{}}
 \toprule
 \textbf{Model} & \textbf{Seed 0 (95\% CI)} & \textbf{Seed 11 (95\% CI)} & \textbf{Seed 12 (95\% CI)} & \textbf{Seed 13 (95\% CI)} & \textbf{Range} \\
@@ -354,26 +361,27 @@ SmolVLM      & $0.493$ $(0.446, 0.547)$ & $0.507$ $(0.457, 0.560)$ & $0.542$ $(0
 LLaVA-1.5-7B & $0.578$ $(0.514, 0.653)$ & $0.569$ $(0.499, 0.644)$ & $0.514$ $(0.447, 0.581)$ & $0.561$ $(0.496, 0.631)$ & $0.064$ \\
 \bottomrule
 \end{tabular}}
+\end{adjustbox}
 \end{table}
 
-\begin{table}[h!]
+\begin{table}[H]
 \centering
-\caption{\textbf{Table S10 (Supports R1.12 \& C1--C2):} Complete implementation, checkpoint, dataset, and reproducibility specification.}
+\caption{\textbf{Table S10 (Supports R1.12 \& C1--C2):} Complete implementation, checkpoint, dataset, and script inventory.}
 \label{tab:s10_repro}
 {\footnotesize
-\begin{tabular}{@{}p{0.26\textwidth}p{0.68\textwidth}@{}}
+\begin{tabularx}{\textwidth}{@{}l X@{}}
 \toprule
 \textbf{Component} & \textbf{Exact Specification} \\
 \midrule
-VLM Checkpoints & \texttt{Qwen/Qwen2-VL-2B-Instruct}; \texttt{HuggingFaceTB/SmolVLM-Instruct} (with \texttt{Answer:} prefix); \texttt{liuhaotian/llava-v1.5-7b} (\texttt{llava-hf/llava-1.5-7b-hf} 4-bit NF4 via \texttt{bitsandbytes}). \\
-Decoding & Deterministic greedy decoding ($T=0.0$, top-$p=1.0$, batch size 1); max 8 generated tokens in open-ended mode (prompt suffix: ``Answer the question with a short phrase.''). \\
-Corruptions & \texttt{swap\_blend}: bilinear donor resize + convex interpolation; \texttt{gaussian\_blend}: $\mathcal{N}(128, \sigma_{\text{img}})$ clipped $[0,255]$; \texttt{patch\_mask}: random $28\times 28$ blocks set to gray $128$. Grid $S \in \{0.0, 0.125, \dots, 1.0\}$. \\
+Checkpoints & \texttt{Qwen/Qwen2-VL-2B-Instruct}; \texttt{HuggingFaceTB/SmolVLM-Instruct} (\texttt{Answer:} prefix); \texttt{liuhaotian/llava-v1.5-7b} (\texttt{llava-hf/llava-1.5-7b-hf} 4-bit NF4 via \texttt{bitsandbytes}). \\
+Decoding & Deterministic greedy ($T=0.0$, top-$p=1.0$, batch size 1); max 8 generated tokens open-ended (suffix: ``Answer the question with a short phrase.''). \\
+Corruptions & \texttt{swap\_blend} (bilinear donor resize); \texttt{gaussian\_blend} ($\mathcal{N}(128, \sigma_{\text{img}})$ clipped $[0,255]$); \texttt{patch\_mask} ($28\times 28$ gray-$128$ blocks); $S \in \{0.0, 0.125, \dots, 1.0\}$. \\
 Datasets & A-OKVQA (\url{https://allenai.org/project/a-okvqa}); AI2D (\url{https://allenai.org/project/diagram-understanding}); Fashion-MNIST (\url{https://github.com/zalandoresearch/fashion-mnist}). \\
-Seeds & Data sampling: \texttt{seed=0} (Main), \texttt{seed=1} (Replication); Bootstrap: \texttt{seed=42}; Donor permutations: \texttt{\{0, 11, 12, 13\}}. \\
-Hardware / Software & NVIDIA Tesla T4 and A100 GPUs; PyTorch 2.x, CUDA 12.1, HuggingFace Transformers. \\
-Verification Scripts & \texttt{scripts/analyze\_extension\_results.py}, \texttt{scripts/rebuttal\_quick\_metrics.py}, \texttt{scripts/verify\_all\_numbers.py}, \texttt{scripts/scan\_paper.py}. \\
+Seeds & Data: \texttt{seed=0} (Main), \texttt{seed=1} (Rep); Bootstrap: \texttt{seed=42}; Donor permutations: \texttt{\{0, 11, 12, 13\}}. \\
+Environment & NVIDIA Tesla T4 and A100 GPUs; PyTorch 2.x, CUDA 12.1, HuggingFace Transformers. \\
+Scripts & \texttt{scripts/analyze\_extension\_results.py}, \texttt{scripts/rebuttal\_quick\_metrics.py}, \texttt{scripts/make\_supp\_figures.py}, \texttt{scripts/verify\_all\_numbers.py}, \texttt{scripts/scan\_paper.py}. \\
 \bottomrule
-\end{tabular}}
+\end{tabularx}}
 \end{table}
 
 \begin{thebibliography}{99.}
